@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مكاننا الخاص بـ Roka</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2 family=Cairo:wght@300;500;700&family=Reem+Kufi:wght@500&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #120d16;
+            --accent-soft: #ffb7b2;
+            --text-color: #e0dbe3;
+            --card-bg: #1d1624;
+        }
+
+        * {
+            box-sizing: border-box; margin: 0; padding: 0;
+            font-family: 'Cairo', sans-serif; user-select: none;
+        }
+
+        body { background-color: var(--bg-color); color: var(--text-color); overflow: hidden; }
+
+        /* إطارات زوتوبيا في الزوايا للموقع */
+        .corner-img {
+            position: fixed; top: 20px; width: 80px; height: 80px; object-fit: cover;
+            border-radius: 50%; border: 2px solid var(--accent-soft);
+            box-shadow: 0 0 15px rgba(255, 183, 178, 0.2); z-index: 100;
+        }
+        .right-corner { right: 20px; }
+        .left-corner { left: 20px; }
+
+        @media (max-width: 768px) {
+            .corner-img { display: none; } 
+        }
+
+        /* خلفية صور الثعلب والأرنبة المتحركة */
+        .bg-particles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+        
+        .zootopia-particle {
+            position: absolute;
+            width: 45px; height: 45px; /* حجم الصور في الخلفية */
+            object-fit: contain;
+            opacity: 0; bottom: -60px;
+            animation: floatUp linear infinite;
+        }
+        
+        /* توزيع الصور والسرعات عشوائياً */
+        .zootopia-particle:nth-child(1) { left: 8%; animation-duration: 9s; animation-delay: 0s; }
+        .zootopia-particle:nth-child(2) { left: 23%; animation-duration: 12s; animation-delay: 2.5s; }
+        .zootopia-particle:nth-child(3) { left: 42%; animation-duration: 8s; animation-delay: 4s; }
+        .zootopia-particle:nth-child(4) { left: 58%; animation-duration: 11s; animation-delay: 1s; }
+        .zootopia-particle:nth-child(5) { left: 75%; animation-duration: 10s; animation-delay: 3.5s; }
+        .zootopia-particle:nth-child(6) { left: 88%; animation-duration: 13s; animation-delay: 5s; }
+        
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(0.6) rotate(0deg); opacity: 0; }
+            15% { opacity: 0.25; } /* درجة شفافية هادية عشان متزغللش العين */
+            85% { opacity: 0.25; }
+            100% { transform: translateY(-115vh) scale(1.1) rotate(25deg); opacity: 0; }
+        }
+
+        /* نظام الصفحات المتجاوب */
+        .page {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            opacity: 0; visibility: hidden; z-index: 10;
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1); transform: scale(0.95); padding: 15px; overflow-y: auto;
+        }
+        .page.active { opacity: 1; visibility: visible; transform: scale(1); }
+
+        .next-btn {
+            background: transparent; border: 2px solid var(--accent-soft); color: var(--accent-soft);
+            padding: 10px 30px; border-radius: 20px; font-weight: bold; cursor: pointer;
+            margin-top: 25px; font-size: 16px; transition: 0.3s;
+        }
+        .next-btn:hover { background: var(--accent-soft); color: var(--bg-color); box-shadow: 0 0 15px var(--accent-soft); }
+
+        /* صفحة الباسورد */
+        .login-box { background: var(--card-bg); padding: 30px 20px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); text-align: center; border: 1px solid rgba(255, 183, 178, 0.2); width: 100%; max-width: 360px; }
+        .login-box h2 { font-family: 'Reem Kufi', sans-serif; margin-bottom: 20px; color: var(--accent-soft); font-size: 1.6rem; }
+        .login-box input { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #44354f; background: #251c2e; color: #fff; font-size: 16px; text-align: center; margin-bottom: 20px; outline: none; }
+        .login-box button { background: var(--accent-soft); color: #120d16; border: none; padding: 12px 30px; font-size: 16px; font-weight: bold; border-radius: 10px; cursor: pointer; transition: 0.2s; width: 100%; }
+        .error-msg { color: #ff6b6b; margin-top: 10px; font-size: 14px; display: none; }
+
+        /* ستايل الورقة المكرمشة */
+        .paper-container {
+            display: flex; justify-content: center; align-items: center; min-height: 220px; width: 100%;
+        }
+        .crumpled-ball {
+            width: 90px; height: 90px; background: #e0dbe3;
+            background-image: radial-gradient(circle at 30% 30%, #fff 0%, #a399aa 100%);
+            border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 2.2rem;
+            cursor: pointer; box-shadow: inset 3px 3px 7px rgba(0,0,0,0.4), 0 10px 20px rgba(0,0,0,0.4);
+            animation: bouncePaper 2s infinite ease-in-out; border: 1px dashed rgba(0,0,0,0.1); position: relative;
+        }
+        .crumpled-ball::before {
+            content: ''; position: absolute; inset: 0; border-radius: 50%;
+            background: repeating-linear-gradient(45deg, rgba(0,0,0,0.04), rgba(0,0,0,0.04) 2px, transparent 2px, transparent 8px);
+        }
+        @keyframes bouncePaper {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-15px) scale(0.95); }
+        }
+        .unfolded-letter {
+            width: 100%; max-width: 350px; background: #ffffff; color: #120d16; padding: 25px 20px;
+            border-radius: 4px; box-shadow: 0 10px 30px rgba(0,0,0,0.5), inset 0 0 20px rgba(0,0,0,0.15);
+            font-weight: bold; line-height: 1.8; text-align: center; display: none;
+            transform: scale(0) rotate(-10deg); opacity: 0;
+            transition: all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            background-image: linear-gradient(rgba(18, 13, 22, 0.04) 1px, transparent 1px); background-size: 100% 2rem;
+        }
+        .unfolded-letter.show { display: block; transform: scale(1) rotate(0deg); opacity: 1; }
+
+        /* الفيديو والصور للموبايل */
+        .video-container, .slider-section {
+            width: 100%; max-width: 450px; background: var(--card-bg); padding: 15px;
+            border-radius: 20px; border: 2px solid var(--accent-soft); text-align: center;
+        }
+        .video-frame { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 12px; }
+        .video-frame iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+        
+        .slider-wrapper { display: flex; overflow: hidden; border-radius: 12px; width: 100%; background: #000; }
+        .slider-track { display: flex; transition: transform 0.5s ease-in-out; width: 100%; }
+        .slide-img { flex: 0 0 100%; width: 100%; height: 240px; object-fit: contain; }
+        .slider-nav { display: flex; justify-content: center; gap: 15px; margin-top: 15px; }
+        .nav-btn { background: rgba(255, 183, 178, 0.2); border: none; color: #fff; padding: 8px 16px; border-radius: 20px; cursor: pointer; transition: 0.3s; }
+        
+        /* اللعبة وصيانة أزرار الموبايل */
+        .forgive-section { background: rgba(29, 22, 36, 0.9); padding: 30px 15px; border-radius: 20px; text-align: center; width: 100%; max-width: 360px; border: 1px solid var(--accent-soft); }
+        .btn-container { display: flex; justify-content: center; align-items: center; gap: 20px; min-height: 120px; position: relative; width: 100%; overflow: hidden; }
+        .action-btn { padding: 12px 28px; font-size: 16px; font-weight: bold; border: none; border-radius: 12px; cursor: pointer; transition: transform 0.2s ease; }
+        #yes-btn { background: #81c784; color: #120d16; z-index: 5; }
+        #no-btn { background: #e57373; color: #120d16; z-index: 5; position: relative; transition: transform 0.15s ease-out; }
+        
+        #secret-next-btn {
+            display: none; background: var(--accent-soft); color: #120d16; border: none;
+            padding: 15px 20px; font-size: 16px; font-weight: bold; border-radius: 12px;
+            cursor: pointer; margin-top: 20px; animation: fadeIn 1s; width: 100%;
+        }
+
+        /* العهد السري وتنسيقه للموبايل */
+        .pact-box { width: 100%; max-width: 400px; background: var(--card-bg); padding: 25px 15px; border-radius: 20px; border: 2px solid var(--accent-soft); text-align: center; }
+        .timer-container { display: flex; justify-content: center; gap: 8px; margin-bottom: 25px; }
+        .time-box { background: rgba(255, 183, 178, 0.1); border: 1px solid var(--accent-soft); padding: 10px 5px; border-radius: 10px; min-width: 65px; }
+        .time-box span { display: block; font-size: 1.4rem; font-weight: bold; color: var(--accent-soft); }
+        .time-box small { font-size: 11px; }
+        .code-inputs { display: flex; flex-direction: column; gap: 12px; }
+        .code-inputs input { padding: 12px; background: #251c2e; border: 1px solid #44354f; color: white; border-radius: 8px; text-align: center; font-size: 1rem; outline: none; }
+        .renew-btn { background: var(--accent-soft); color: #120d16; font-weight: bold; padding: 14px; border: none; border-radius: 8px; cursor: pointer; font-size: 1rem; }
+        .system-msg { margin-top: 15px; font-weight: bold; display: none; font-size: 14px; }
+
+        #page-destroyed { background-color: #050505; color: #555; text-align: center; }
+        #page-destroyed h1 { font-size: 3.5rem; color: #8b0000; margin-bottom: 10px; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <img src="https://images.unsplash.com/photo-1534447677768-be436bb09401?w=150" class="corner-img right-corner" alt="Zootopia">
+    <img src="https://images.unsplash.com/photo-1534447677768-be436bb09401?w=150" class="corner-img left-corner" alt="Zootopia">
+
+    <div class="bg-particles">
+        <img src="https://picsum.photos/50/50?random=11" class="zootopia-particle" alt="Fox">
+        <img src="https://picsum.photos/50/50?random=12" class="zootopia-particle" alt="Rabbit">
+        <img src="https://picsum.photos/50/50?random=11" class="zootopia-particle" alt="Fox">
+        <img src="https://picsum.photos/50/50?random=12" class="zootopia-particle" alt="Rabbit">
+        <img src="https://picsum.photos/50/50?random=11" class="zootopia-particle" alt="Fox">
+        <img src="https://picsum.photos/50/50?random=12" class="zootopia-particle" alt="Rabbit">
+    </div>
+
+    <div id="page-auth" class="page active">
+        <div class="login-box">
+            <h2>مرحباً بكِ في عالمنا الصغير 🌸</h2>
+            <input type="password" id="password-input" placeholder="اكتبي الباسورد هنا...">
+            <button onclick="login()">افتح القفل ✨</button>
+            <div id="auth-error" class="error-msg">الباسورد مش صح، جربي تاني!</div>
+        </div>
+    </div>
+
+    <div id="page-envelope" class="page">
+        <div class="paper-container">
+            <div class="crumpled-ball" id="crumpled-ball" onclick="unfoldPaper()">
+                ✉️
+            </div>
+            <div class="unfolded-letter" id="unfolded-letter">
+                يا أجمل حاجة حصلتلي،<br>
+                المكان ده اتعمل مخصوص عشان يكون عالمنا السري اللي بيجمعنا.<br>بحبك! ❤️
+            </div>
+        </div>
+        <button class="next-btn" id="env-btn" style="display: none; opacity: 0; transition: opacity 0.5s;" onclick="goToPage('page-video')">اكملي الرحلة ➔</button>
+    </div>
+
+    <div id="page-video" class="page">
+        <div class="video-container">
+            <h2 style="color: var(--accent-soft); margin-bottom: 15px; font-size: 1.4rem;">أغنيتنا المفضلة 🎶</h2>
+            <div class="video-frame">
+                <iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ" frameborder="0" allowfullscreen></iframe>
+            </div>
+        </div>
+        <button class="next-btn" onclick="goToPage('page-gallery')">الذكريات ➔</button>
+    </div>
+
+    <div id="page-gallery" class="page">
+        <div class="slider-section">
+            <h2 style="color: var(--accent-soft); margin-bottom: 15px; font-size: 1.4rem;">لحظاتنا الحلوة 📸</h2>
+            <div class="slider-wrapper">
+                <div class="slider-track" id="slider-track">
+                    <img src="https://picsum.photos/800/400?random=1" class="slide-img" alt="صورة">
+                    <img src="https://picsum.photos/800/400?random=2" class="slide-img" alt="صورة">
+                    <img src="https://picsum.photos/800/400?random=3" class="slide-img" alt="صورة">
+                    <img src="https://picsum.photos/800/400?random=4" class="slide-img" alt="صورة">
+                </div>
+            </div>
+            <div class="slider-nav">
+                <button class="nav-btn" onclick="slide(-1)">◀ السابق</button>
+                <button class="nav-btn" onclick="slide(1)">التالي ▶</button>
+            </div>
+        </div>
+        <button class="next-btn" onclick="goToPage('page-game')">سؤال مهم ➔</button>
+    </div>
+
+    <div id="page-game" class="page">
+        <div class="forgive-section">
+            <h3 style="color: var(--accent-soft); margin-bottom: 10px; font-size: 1.8rem;">هل مسمحاني؟ 🥺</h3>
+            <div class="btn-container" id="game-area">
+                <button class="action-btn" id="yes-btn" onclick="winGame()">صالح ونعديها 🥰</button>
+                <button class="action-btn" id="no-btn">لا لسا 😤</button>
+            </div>
+            <button id="secret-next-btn" onclick="goToPage('page-pact')">اضغطي هنا للسر الأخير 🗝️</button>
+        </div>
+    </div>
+
+    <div id="page-pact" class="page">
+        <div class="pact-box">
+            <h2 style="color: var(--accent-soft); font-size: 1.6rem; margin-bottom: 10px;">العهد السري ♾️</h2>
+            <p style="line-height: 1.6; margin-bottom: 20px; font-size: 14px;">
+                الجزء ده اهم جزء، لازم نفتح الموقع كل شهر وكل واحد يكتب كود سري معاه عشان الموقع يكمل.. لو عدى الشهر ومسجلناش، الموقع هيتمسح!
+            </p>
+            
+            <div class="timer-container">
+                <div class="time-box"><span id="days">30</span><small>يوم</small></div>
+                <div class="time-box"><span id="hours">00</span><small>ساعة</small></div>
+                <div class="time-box"><span id="mins">00</span><small>دقيقة</small></div>
+                <div class="time-box"><span id="secs">00</span><small>ثانية</small></div>
+            </div>
+
+            <div class="code-inputs">
+                <input type="text" id="her-code" placeholder="كود روكا السري...">
+                <input type="text" id="his-code" placeholder="الكود السري لحسن...">
+                <button class="renew-btn" onclick="renewPact()">تجديد العهد لشهر كمان 🤝</button>
+            </div>
+            
+            <p id="pact-msg" class="system-msg" style="color: #81c784;">تم تجديد العهد بنجاح! بحبك ❤️</p>
+            <p id="pact-error" class="system-msg" style="color: #ff6b6b;"></p>
+        </div>
+    </div>
+
+    <div id="page-destroyed" class="page">
+        <h1>404</h1>
+        <p style="font-size: 1.2rem;">انتهى الوقت ولم يتم تجديد العهد.<br>تم مسح الموقع.</p>
+    </div>
+
+    <script>
+        const ROKA_CODES = ["ROKA-2VXL7", "ROKA-U5OJD", "ROKA-DAVTZ", "ROKA-YOZCQ", "ROKA-UBEPO", "ROKA-VVF0T", "ROKA-EPRX8", "ROKA-FVY6U", "ROKA-YR6OU", "ROKA-1VRFE", "ROKA-FOVLD", "ROKA-BGILK", "ROKA-CHO5Y", "ROKA-2AWLY", "ROKA-CHJD6", "ROKA-1F1WJ", "ROKA-2QDS0", "ROKA-QRMEH", "ROKA-YYVLV", "ROKA-0OHL7", "ROKA-KGWD5", "ROKA-HM6MX", "ROKA-V20SW", "ROKA-L0T7E", "ROKA-GYSZR", "ROKA-63MZJ", "ROKA-MXZCE", "ROKA-48FDQ", "ROKA-0Y5EF", "ROKA-KV0A8", "ROKA-59ZSW", "ROKA-UBCZS", "ROKA-53N56", "ROKA-DM6V5", "ROKA-2NE0H", "ROKA-8P2M0", "ROKA-0ID1D", "ROKA-OYQS2", "ROKA-WN2QB", "ROKA-01UX0", "ROKA-FXANA", "ROKA-VLMSE", "ROKA-KUBV6", "ROKA-YUMN9", "ROKA-LHZ2E", "ROKA-XV1NE", "D6QVE", "XG3KO", "HQ36W", "WBAH6", "TJEUN", "GSTSO", "7HFB6", "JQU56", "3XF25", "RMCWU", "32EKI", "5MZ6Z", "ASTSC", "GRG0Q", "W239Q", "G1GGG", "GBU0X", "V2MCY", "WDPHO", "DSA6X", "5Y0NZ", "SNFM2", "GSL97", "DR14F", "VMW7G", "HF51P", "QJP09", "IN5JA", "TBMB2", "MHNAU", "HBAXF", "ZEXEY", "ITE8L", "SADI5", "4GW0L", "QZNOK", "9ZDE4", "058I3", "96TAP", "6AB32", "XG1GB", "ZUBJ9", "5P64F", "BIE5V", "P0L81", "ELLAI", "SBTN1", "D65B6", "M217D", "REXHZ", "MENIN", "QDK40", "CMXJJ", "GK4JE"];
+        const HASSAN_CODES = ["HASSAN-DVVU0", "HASSAN-ZYT4N", "HASSAN-QF3ND", "HASSAN-0XFF1", "HASSAN-DZG85", "HASSAN-YLP7I", "HASSAN-KC6BG", "HASSAN-NHPFG", "HASSAN-ZIKW8", "HASSAN-9D3J8", "HASSAN-3QT96", "HASSAN-3UKYB", "HASSAN-HD4JN", "HASSAN-T9SZS", "HASSAN-BWNN9", "HASSAN-449AK", "HASSAN-6QDV2", "HASSAN-D591B", "HASSAN-FYP1X", "HASSAN-7FWPH", "HASSAN-QMAQY", "HASSAN-JICNF", "HASSAN-Y6UT5", "HASSAN-04W6J", "HASSAN-A00Z0", "HASSAN-CX8PE", "HASSAN-MQ5PX", "HASSAN-VFQD2", "HASSAN-JY99P", "HASSAN-1CTBT", "HASSAN-YJ51I", "HASSAN-W187T", "HASSAN-G6NL0", "HASSAN-CAOCU", "HASSAN-A9JKP", "HASSAN-4LG25", "HASSAN-C8VTV", "HASSAN-GKNE1", "HASSAN-GPK1D", "HASSAN-353YA", "HASSAN-G45KU", "HASSAN-4WWYU", "HASSAN-C7C5P", "HASSAN-UFA7A", "HASSAN-0RJVB", "HASSAN-U2DQ9", "HASSAN-MRKXO", "HASSAN-AD19Y", "HASSAN-4CHDI", "HASSAN-M9MHR", "HASSAN-CPIQH", "HASSAN-9AN2A", "HASSAN-IADXD", "HASSAN-KOETS", "HASSAN-K6X1Y", "HASSAN-PMC0K", "HASSAN-8C7WJ", "HASSAN-TJWML", "HASSAN-13VU5", "HASSAN-LQ68E", "HASSAN-15NQP", "HASSAN-1WYO0", "HASSAN-RNP86", "HASSAN-F8IXI", "HASSAN-R7I2E", "HASSAN-U4M5N", "HASSAN-PZLZR", "HASSAN-7JCN1", "HASSAN-WFW4S", "HASSAN-RDCNI", "HASSAN-5FCFM", "HASSAN-OS9FN", "HASSAN-0X2L5", "HASSAN-JHM2E", "HASSAN-R7LKG", "HASSAN-62N87", "HASSAN-6XAWP", "HASSAN-BA3Q3", "HASSAN-71X16", "HASSAN-G6N5I", "HASSAN-AOPKF", "HASSAN-OCV83", "HASSAN-LUUZ7", "HASSAN-ZN5JJ", "HASSAN-9CSTT", "HASSAN-GMQBC", "HASSAN-6BWTW", "HASSAN-R0U4H", "HASSAN-L4LV0", "HASSAN-IOC1A", "HASSAN-WANJR", "HASSAN-QLKH5", "HASSAN-3MX5I", "HASSAN-JQPA5", "HASSAN-E2FVD", "HASSAN-A6DX0", "HASSAN-AUWP2", "HASSAN-P9XBF", "HASSAN-SMGFR", "HASSAN-GCHMT"];
+
+        function goToPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+        }
+
+        function login() {
+            const pass = document.getElementById('password-input').value;
+            if(pass.toLowerCase() === 'roka') {
+                goToPage('page-envelope');
+                setTimeout(() => {
+                    checkDestructionStatus();
+                }, 100);
+            } else {
+                document.getElementById('auth-error').style.display = 'block';
+            }
+        }
+
+        function unfoldPaper() {
+            const ball = document.getElementById('crumpled-ball');
+            const letter = document.getElementById('unfolded-letter');
+            const btn = document.getElementById('env-btn');
+            
+            ball.style.animation = 'none';
+            ball.style.transform = 'scale(0) rotate(360deg)';
+            ball.style.transition = 'all 0.5s ease-in-out';
+            
+            setTimeout(() => {
+                ball.style.display = 'none';
+                letter.style.display = 'block';
+                setTimeout(() => {
+                    letter.classList.add('show');
+                    btn.style.display = 'block';
+                    setTimeout(() => { btn.style.opacity = '1'; }, 100);
+                }, 50);
+            }, 500);
+        }
+
+        let currentSlide = 0;
+        function slide(dir) {
+            const track = document.getElementById('slider-track');
+            currentSlide += dir;
+            if(currentSlide < 0) currentSlide = 3;
+            if(currentSlide > 3) currentSlide = 0;
+            track.style.transform = `translateX(${currentSlide * 100}%)`; 
+        }
+
+        const noBtn = document.getElementById('no-btn');
+        
+        function escapeBtn(e) {
+            if (e) e.preventDefault();
+            const randomX = (Math.random() - 0.5) * 160; 
+            const randomY = (Math.random() - 0.5) * 60;
+            noBtn.style.transform = `translate(${randomX}px, ${randomY}px)`;
+        }
+
+        function escapeBtnClick(e) {
+            if (e) e.preventDefault();
+            alert("تؤتؤ.. مش هتعرفي تدوسي عليه برضه 😜");
+            noBtn.style.transform = 'translate(0, 0)';
+        }
+
+        noBtn.addEventListener('mouseover', escapeBtn);
+        noBtn.addEventListener('touchstart', escapeBtn);
+        noBtn.addEventListener('click', escapeBtnClick);
+
+        function winGame() {
+            document.getElementById('game-area').style.display = 'none'; 
+            document.getElementById('secret-next-btn').style.display = 'block'; 
+        }
+
+        const MONTH_IN_MS = 30 * 24 * 60 * 60 * 1000;
+        let timerInterval;
+
+        function checkDestructionStatus() {
+            let deadline = localStorage.getItem('roka_site_deadline');
+            if(!deadline) {
+                deadline = Date.now() + MONTH_IN_MS;
+                localStorage.setItem('roka_site_deadline', deadline);
+            }
+            deadline = parseInt(deadline);
+
+            if (Date.now() > deadline) {
+                goToPage('page-destroyed'); 
+            } else {
+                startCountdown(deadline);
+            }
+        }
+
+        function startCountdown(deadline) {
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                let diff = deadline - Date.now();
+                if(diff <= 0) {
+                    clearInterval(timerInterval);
+                    goToPage('page-destroyed');
+                    return;
+                }
+                document.getElementById('days').innerText = Math.floor(diff / (1000 * 60 * 60 * 24));
+                document.getElementById('hours').innerText = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)).toString().padStart(2, '0');
+                document.getElementById('mins').innerText = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60)).toString().padStart(2, '0');
+                document.getElementById('secs').innerText = Math.floor((diff % (1000 * 60)) / 1000).toString().padStart(2, '0');
+            }, 1000);
+        }
+
+        function showError(msg) {
+            let errEl = document.getElementById('pact-error');
+            errEl.innerText = msg; errEl.style.display = 'block';
+            document.getElementById('pact-msg').style.display = 'none';
+        }
+
+        function renewPact() {
+            const herInput = document.getElementById('her-code').value.trim();
+            const hisInput = document.getElementById('his-code').value.trim();
+
+            if(!herInput || !hisInput) {
+                showError("لازم تكتبوا الكودين عشان العهد يتجدد!"); return;
+            }
+
+            if(!ROKA_CODES.includes(herInput) || !HASSAN_CODES.includes(hisInput)) {
+                showError("في كود من الأكواد مش صحيح، راجعوا الملفات!"); return;
+            }
+
+            let usedCodes = JSON.parse(localStorage.getItem('used_pact_codes') || "[]");
+            if(usedCodes.includes(herInput) || usedCodes.includes(hisInput)) {
+                showError("في كود من دول تم استخدامه قبل كدة (اتحرق).. استخدموا أكواد جديدة!"); return;
+            }
+
+            usedCodes.push(herInput, hisInput);
+            localStorage.setItem('used_pact_codes', JSON.stringify(usedCodes));
+
+            let newDeadline = Date.now() + MONTH_IN_MS;
+            localStorage.setItem('roka_site_deadline', newDeadline);
+            startCountdown(newDeadline);
+
+            document.getElementById('pact-error').style.display = 'none';
+            document.getElementById('pact-msg').style.display = 'block';
+            document.getElementById('her-code').value = ''; document.getElementById('his-code').value = '';
+
+            setTimeout(() => { document.getElementById('pact-msg').style.display = 'none'; }, 4000);
+        }
+    </script>
+</body>
+</html>
